@@ -1,0 +1,20 @@
+# 依赖目录（约 547 MB，由 npm install 还原）
+node_modules/
+
+# 构建产物（单个 exe 超过 GitHub 100 MB 文件上限，不入库）
+dist/
+*.blockmap
+builder-debug.yml
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器和临时文件
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.miora

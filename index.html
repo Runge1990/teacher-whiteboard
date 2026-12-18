@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RungeAI白板 · 教师讲课助手</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="titlebar" id="titlebar">
+      <div class="traffic-lights">
+        <button class="light close" id="winClose" title="关闭" aria-label="关闭">
+          <svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5m0-5l-5 5" /></svg>
+        </button>
+        <button class="light minimize" id="winMin" title="最小化" aria-label="最小化">
+          <svg viewBox="0 0 12 12"><path d="M2.5 6h7" /></svg>
+        </button>
+        <button class="light maximize" id="winMax" title="最大化" aria-label="最大化">
+          <svg viewBox="0 0 12 12"><path d="M3 3h6v6H3z" /></svg>
+        </button>
+      </div>
+      <div class="titlebar-title">RungeAI白板 <span>· 教师讲课助手</span></div>
+      <div class="titlebar-actions">
+        <button class="tiny-btn" id="btnDark" title="切换白天/黑夜模式">夜间</button>
+        <button class="tiny-btn" id="btnTop" title="窗口置顶">置顶</button>
+        <button class="tiny-btn" id="btnFull" title="全屏">全屏</button>
+      </div>
+    </header>
+
+    <div class="toolbar" id="toolbar">
+      <div class="segmented" id="modeTabs">
+        <button class="active" data-mode="board">白板</button>
+        <button data-mode="doc">文档</button>
+      </div>
+
+      <button class="btn btn-primary" id="btnOpenDoc" title="打开 PPT / Word / PDF">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v3h14v-3" /></svg>
+        打开课件
+      </button>
+
+      <button class="btn btn-subtle" id="btnOpenImage" title="上传题目图片">上传图片</button>
+      <button class="btn btn-accent" id="btnOcr" title="识别题目图片，拆分题干与题图">AI 识别题目</button>
+      <button class="btn btn-subtle" id="btnCamera" title="打开直播摄像头">摄像头</button>
+      <button class="btn btn-subtle" id="btnDeleteSelected" title="删除选中的图片/文字（Delete）" disabled>删除选中</button>
+
+      <div class="segmented doc-nav" id="docNav">
+        <button id="btnPrev" title="上一页（←）">‹</button>
+        <button class="page-indicator" id="pageIndicator">1 / 1</button>
+        <button id="btnNext" title="下一页（→）">›</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="tool-group tools" id="toolButtons">
+        <button class="tool" data-tool="select" title="选择/移动图片（V）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6 3l13 9-6 1 3 6-3 1-3-6-4 4V3z" /></svg>
+        </button>
+        <button class="tool active" data-tool="pen" title="画笔（B）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 20l4.5-1.2L20 7.3 16.7 4 5.2 15.5 4 20z" /><path d="M14.5 6.2l3.3 3.3" /></svg>
+        </button>
+        <button class="tool" data-tool="curve" title="自由曲线（C）：按住拖动直接画平滑曲线（抛物线等），也可逐点点击后回车结束">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 18c4-12 7 6 11-3s5 6 7 0" /></svg>
+        </button>
+        <button class="tool" data-tool="marker" title="荧光笔（H）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 18h5l9-9-3-3-9 9v3z" /><path d="M13 5.5l3.5 3.5M4 21h16" /></svg>
+        </button>
+        <button class="tool" data-tool="eraser" title="橡皮（E）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5l-2-2 11-13z" /><path d="M9 9l6 6" /></svg>
+        </button>
+        <button class="tool" data-tool="line" title="直线（L）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 19L19 5" /></svg>
+        </button>
+        <button class="tool" data-tool="rect" title="矩形（R）">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5" /></svg>
+        </button>
+        <button class="tool" data-tool="ellipse" title="椭圆（O）">
+          <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6" /></svg>
+        </button>
+        <button class="tool" data-tool="arrow" title="箭头（A）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 19L19 5m0 0h-7m7 0v7" /></svg>
+        </button>
+        <button class="tool" data-tool="text" title="文字（T）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6" /></svg>
+        </button>
+        <button class="tool" data-tool="laser" title="激光笔（P）">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v3m0 12v3M3 12h3m12 0h3" /></svg>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="color-row" id="colorRow"></div>
+
+      <div class="segmented sizes" id="sizeRow">
+        <button data-size="2" title="细">细</button>
+        <button class="active" data-size="5" title="中">中</button>
+        <button data-size="10" title="粗">粗</button>
+        <button data-size="18" title="超粗">特</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="segmented themes" id="themeRow">
+        <button data-theme="white" class="active">白板</button>
+        <button data-theme="black">黑板</button>
+        <button data-theme="teal">蓝绿</button>
+        <button data-theme="cream">米黄</button>
+        <button data-theme="gray">灰板</button>
+      </div>
+      <button class="btn btn-subtle" id="btnGrid" title="显示网格">网格</button>
+
+      <div class="segmented canvas-sizes" id="canvasSizeRow" title="画布尺寸">
+        <button data-size="a4p" class="active">A4竖</button>
+        <button data-size="a4l">A4横</button>
+        <button data-size="wide">宽屏</button>
+      </div>
+      <button class="btn btn-subtle" id="btnSetBg" title="把选中的图片设为页面底图">设为底图</button>
+
+      <div class="spacer"></div>
+
+      <div class="tool-group actions">
+        <button class="btn btn-icon" id="btnUndo" title="撤销（Ctrl+Z）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0,-3)" /></svg>
+        </button>
+        <button class="btn btn-icon" id="btnRedo" title="重做（Ctrl+Shift+Z）">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12" transform="translate(0,-3)" /></svg>
+        </button>
+        <button class="btn btn-subtle" id="btnClear" title="清空当前页">清空</button>
+        <button class="btn btn-subtle" id="btnAddPage" title="新增一页">＋页</button>
+        <button class="btn btn-subtle" id="btnDelPage" title="删除当前页">－页</button>
+        <button class="btn btn-primary" id="btnExport" title="保存工程 / 导出原格式 / 图片 / PDF（Ctrl+S）">保存 / 导出</button>
+        <button class="btn btn-subtle" id="btnOpenBoard" title="打开白板文件">打开</button>
+        <button class="btn btn-subtle" id="btnImmersive" title="隐藏工具栏（Tab）">沉浸</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <span id="sidebarTitle">页面</span>
+          <button class="tiny-btn" id="btnToggleSidebar" title="收起侧栏">‹</button>
+        </div>
+        <div class="thumb-list" id="thumbList"></div>
+      </aside>
+
+      <main class="canvas-area" id="canvasArea">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="bgCanvas" width="1240" height="1754"></canvas>
+          <canvas id="inkCanvas" width="1240" height="1754"></canvas>
+          <div class="laser-dot" id="laserDot"></div>
+          <input class="text-input" id="textInput" type="text" placeholder="输入文字后回车" />
+          <div class="text-style-bar" id="textStyleBar">
+            <select id="textFont" title="字体">
+              <option value="&quot;Microsoft YaHei&quot;, sans-serif">微软雅黑</option>
+              <option value="SimHei, &quot;Microsoft YaHei&quot;, sans-serif">黑体</option>
+              <option value="SimSun, serif">宋体</option>
+              <option value="KaiTi, serif">楷体</option>
+              <option value="DengXian, &quot;Microsoft YaHei&quot;, sans-serif">等线</option>
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="&quot;Times New Roman&quot;, serif">Times New Roman</option>
+            </select>
+            <select id="textSize" title="字号">
+              <option value="24">24</option>
+              <option value="32">32</option>
+              <option value="40">40</option>
+              <option value="48">48</option>
+              <option value="60">60</option>
+              <option value="72">72</option>
+              <option value="96">96</option>
+            </select>
+            <span class="text-style-tip">字号/字体</span>
+          </div>
+        </div>
+        <div class="canvas-hint" id="canvasHint">选择工具，开始书写</div>
+      </main>
+    </div>
+
+    <div class="resize-handle" id="resizeHandle"></div>
+
+    <div class="camera-window square" id="cameraWindow">
+      <div class="camera-bar" id="cameraBar">
+        <span class="camera-title">摄像头</span>
+        <span class="camera-bar-spacer"></span>
+        <button class="camera-icon-btn" id="camSettings" title="摄像头设置">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" /></svg>
+        </button>
+        <button class="camera-icon-btn camera-x" id="camClose" title="关闭摄像头">×</button>
+      </div>
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="camera-resize" id="camResize"></div>
+
+      <div class="camera-settings" id="camSettingsPanel">
+        <div class="cam-set-head">
+          <span>摄像头设置</span>
+          <button class="cam-set-close" id="camSettingsClose" title="收起设置">×</button>
+        </div>
+
+        <div class="cam-set-label">调用哪个摄像头</div>
+        <select class="cam-set-select" id="camDevice" title="选择摄像头设备"></select>
+        <div class="cam-set-hint" id="camDeviceHint">选定后自动切换画面</div>
+
+        <div class="cam-set-label">窗口形状</div>
+        <div class="cam-segmented" id="camShapeRow">
+          <button data-shape="square" class="active">方形</button>
+          <button data-shape="circle">圆形</button>
+        </div>
+
+        <div class="cam-set-label">窗口尺寸 <span class="cam-set-value" id="camSizeValue">240 px</span></div>
+        <input type="range" class="cam-set-range" id="camSize" min="140" max="460" step="10" value="240" />
+
+        <div class="cam-set-label">画面</div>
+        <button class="cam-set-toggle" id="camMirror">水平镜像 <span id="camMirrorState">关</span></button>
+      </div>
+    </div>
+
+    <div class="immersive-bar" id="immersiveBar">
+      <button data-tool="pen" title="画笔">✎</button>
+      <button data-tool="marker" title="荧光笔">▨</button>
+      <button data-tool="eraser" title="橡皮">▱</button>
+      <button data-tool="laser" title="激光笔">◎</button>
+      <span class="divider-v"></span>
+      <button id="immPrev" title="上一页">‹</button>
+      <button id="immNext" title="下一页">›</button>
+      <span class="divider-v"></span>
+      <button id="immExit" title="退出沉浸模式">⌨</button>
+    </div>
+
+    <div class="modal-backdrop" id="ocrModal">
+      <div class="ocr-modal">
+        <div class="ocr-modal-head">
+          <span>AI 识别结果 · 请核对后插入</span>
+          <button class="ocr-close" id="ocrCancel" title="取消">×</button>
+        </div>
+        <div class="ocr-modal-tip">识别可能有误，直接修改文字即可；题图已自动分离。</div>
+        <textarea id="ocrTextArea" spellcheck="false"></textarea>
+        <div class="ocr-modal-foot">
+          <button class="btn btn-subtle" id="ocrCancel2">取消</button>
+          <button class="btn btn-primary" id="ocrConfirm">插入画布</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="exportModal">
+      <div class="ocr-modal export-modal">
+        <div class="ocr-modal-head">
+          <span>保存 / 导出</span>
+          <button class="ocr-close" id="exportCancel" title="关闭">×</button>
+        </div>
+        <div class="export-label">页面范围</div>
+        <div class="cam-segmented" id="exportScope">
+          <button data-scope="current" class="active">当前页</button>
+          <button data-scope="all">全部页</button>
+        </div>
+        <div class="export-label">保存格式</div>
+        <div class="export-options" id="exportFormats">
+          <button data-format="wbjson" class="active">白板工程 <small>.wbjson，可再次编辑</small></button>
+          <button data-format="png">PNG 图片 <small>清晰无损</small></button>
+          <button data-format="jpg">JPG 图片 <small>体积更小</small></button>
+          <button data-format="pdf">PDF 文档 <small>全部页</small></button>
+          <button data-format="original" id="exportOriginal">原格式 <small id="exportOriginalHint">需先打开文档</small></button>
+        </div>
+        <div class="export-tip" id="exportTip">选择格式后点「导出」，会弹出保存位置。</div>
+        <div class="ocr-modal-foot">
+          <button class="btn btn-subtle" id="exportCancel2">取消</button>
+          <button class="btn btn-primary" id="exportConfirm">导出</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

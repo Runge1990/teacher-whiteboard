@@ -1,0 +1,89 @@
+{
+  "name": "runge-ai-whiteboard",
+  "version": "2.0.0",
+  "description": "RungeAI白板 - 教师讲课用桌面白板，支持图片上传、离线 OCR、直播摄像头与 A4 横竖版画布",
+  "main": "main.js",
+  "author": "润哥",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@tesseract.js-data/chi_sim": "^1.0.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.runge.aiwhiteboard",
+    "productName": "RungeAI白板",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "ocr.js",
+      "pdf-render.js",
+      "exporters.js",
+      "ps-runner.js",
+      "ppt-export.ps1",
+      "word-export.ps1",
+      "assets/icon.png",
+      "assets/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/ocr",
+        "to": "ocr/lang"
+      },
+      {
+        "from": "node_modules/tesseract.js-core",
+        "to": "ocr/core"
+      },
+      {
+        "from": "ppt-export.ps1",
+        "to": "scripts/ppt-export.ps1"
+      },
+      {
+        "from": "word-export.ps1",
+        "to": "scripts/word-export.ps1"
+      },
+      {
+        "from": "word-compose.ps1",
+        "to": "scripts/word-compose.ps1"
+      },
+      {
+        "from": "ppt-compose.ps1",
+        "to": "scripts/ppt-compose.ps1"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
